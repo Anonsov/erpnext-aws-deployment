@@ -17,6 +17,24 @@ x-backend-defaults: &backend_defaults
     - sites:/home/frappe/frappe-bench/sites
 
 services:
+  db:
+    image: mariadb:11.8
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+    volumes:
+      - db-data:/var/lib/mysql
+
+  redis-cache:
+    image: redis:6.2-alpine
+    platform: linux/amd64
+    restart: unless-stopped
+
+  redis-queue:
+    image: redis:6.2-alpine
+    platform: linux/amd64
+    restart: unless-stopped
   configurator:
     <<: *backend_defaults
     platform: linux/amd64
@@ -54,6 +72,8 @@ services:
   frontend:
     <<: *customizable_image
     platform: linux/amd64
+    ports:
+      - "8080:8080"
     command:
       - nginx-entrypoint.sh
     environment:
@@ -98,3 +118,7 @@ services:
 # ERPNext requires local assets access (Frappe does not)
 volumes:
   sites:
+  db-data:
+
+
+  
